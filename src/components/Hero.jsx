@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
+const Scene3D = lazy(() => import("./Scene3D"));
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { FiArrowUpRight } from "react-icons/fi";
 import { profile } from "../data/profile";
@@ -102,6 +103,13 @@ export default function Hero() {
             >
               Portofolio
             </motion.span>
+
+                        {/* LAYER 1.5 — 3D Liquid-Glass Sculpture (Di antara teks belakang & foto) */}
+            <div className="col-start-1 row-start-1 z-10 w-full max-w-6xl -translate-y-6 md:-translate-y-14 pointer-events-none opacity-95">
+              <Suspense fallback={null}>
+                <Scene3D className="h-[420px] md:h-[620px]" />
+              </Suspense>
+            </div>
 
             {/* LAYER 2 — Cutout Foto Subjek (Tengah) */}
             <motion.div

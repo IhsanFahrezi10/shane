@@ -5,18 +5,7 @@ export const profile = {
   location: "Medan, North Sumatera",
   bio: "Fresh graduate Teknik Informatika USU yang fokus di web development dan database management.",
   skills: ["Web Developing", "Database Management", "IT Support & Helpdesk"],
-  techStack: [
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Vue",
-    "Laravel",
-    "PHP",
-    "Tailwind CSS",
-    "PostgreSQL",
-    "MySQL",
-    "Git",
-  ],
+  techStack: ["React", "Next.js", "TypeScript", "Vue", "Laravel", "PHP", "Tailwind CSS", "PostgreSQL", "MySQL", "Git"],
 
   experiences: [
     {
@@ -90,6 +79,30 @@ export const profile = {
       tech: ["TypeScript", "PostgreSQL", "Tailwind CSS"],
       image: "/projects/alliance-daily-report.png",
       link: "https://alliance-daily-report.vercel.app/",
+    },
+    {
+      title: "Alliance Workspace",
+      desc: "Portal internal perusahaan untuk PT Alliance Consumer Products Indonesia dengan modul Digital Visitor Log, Role-Based Access Control (RBAC), pengajuan IT Form, dan manajemen dokumen IT SOP.",
+      year: "2026",
+      tech: ["Next.js", "TypeScript", "Supabase", "Tailwind CSS"],
+      image: "/projects/alliance-workspace.png",
+      link: "https://alliance-workspace-nine.vercel.app/",
+    },
+    {
+      title: "Order Coffee Day",
+      desc: "Sistem pemesanan kafe berbasis QR code per meja yang dilengkapi dashboard kasir, manajemen meja otomatis, serta fitur cetak dan unduh struk transaksi.",
+      year: "2026",
+      tech: ["Next.js", "TypeScript", "Tailwind CSS"],
+      image: "/projects/coffee-day.png",
+      link: "https://order-coffee-day.vercel.app/",
+    },
+    {
+      title: "Kuesioner Praktikum Asam Basa",
+      desc: "Aplikasi web kuesioner interaktif untuk evaluasi dan rekap data praktikum kimia materi asam basa secara digital yang terintegrasi dengan Google Apps Script.",
+      year: "2026",
+      tech: ["React", "TypeScript", "Google Apps Script", "Tailwind CSS"],
+      image: "/projects/praktikum-asam-basa.png",
+      link: "https://praktikum-asam-basa.vercel.app/",
     },
   ],
 

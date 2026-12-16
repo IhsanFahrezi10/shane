@@ -1,7 +1,10 @@
+import { lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import { profile } from "../data/profile";
 import Reveal from "./ui/Reveal";
 import AnimatedText from "./ui/AnimatedText";
+
+const TechOrbit3D = lazy(() => import("./TechOrbit3D"));
 
 export default function Skills() {
   return (
@@ -19,49 +22,66 @@ export default function Skills() {
               <AnimatedText text="Skill & Tech Stack" />
             </h2>
 
-            <div className="grid md:grid-cols-2 gap-8 md:gap-10">
-              {/* Keahlian */}
-              <div>
-                <Reveal>
-                  <h3 className="text-[10px] md:text-xs uppercase tracking-[0.2em] font-bold mb-4 text-accent dark:text-black/70">Keahlian</h3>
-                </Reveal>
-                <ul className="space-y-2">
-                  {profile.skills.map((s, i) => (
-                    <Reveal key={s} delay={i * 0.1}>
-                      <motion.li className="skill-item text-base md:text-lg font-medium text-white dark:text-black cursor-default" whileHover={{ x: 8 }} whileTap={{ x: 4 }} transition={{ type: "spring", stiffness: 300 }}>
-                        — {s}
-                      </motion.li>
-                    </Reveal>
-                  ))}
-                </ul>
+            <div className="grid lg:grid-cols-12 gap-8 md:gap-10 items-center">
+              {/* Left: Keahlian & Tech Stack Pills */}
+              <div className="lg:col-span-7 space-y-8">
+                <div>
+                  <Reveal>
+                    <h3 className="text-[10px] md:text-xs uppercase tracking-[0.2em] font-bold mb-4 text-accent dark:text-black/70">
+                      Keahlian
+                    </h3>
+                  </Reveal>
+                  <ul className="space-y-2">
+                    {profile.skills.map((s, i) => (
+                      <Reveal key={s} delay={i * 0.1}>
+                        <motion.li
+                          className="skill-item text-base md:text-lg font-medium text-white dark:text-black cursor-default"
+                          whileHover={{ x: 8 }}
+                          whileTap={{ x: 4 }}
+                          transition={{ type: "spring", stiffness: 300 }}
+                        >
+                          — {s}
+                        </motion.li>
+                      </Reveal>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <Reveal>
+                    <h3 className="text-[10px] md:text-xs uppercase tracking-[0.2em] font-bold mb-4 text-accent dark:text-black/70">
+                      Tech Stack
+                    </h3>
+                  </Reveal>
+                  <div className="flex flex-wrap gap-2">
+                    {profile.techStack.map((t, i) => (
+                      <motion.span
+                        key={t}
+                        initial={{ opacity: 0, scale: 0.5, y: 20 }}
+                        whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{
+                          delay: i * 0.06,
+                          type: "spring",
+                          stiffness: 200,
+                          damping: 15,
+                        }}
+                        whileHover={{ scale: 1.1, rotate: [-2, 2, 0] }}
+                        whileTap={{ scale: 0.95 }}
+                        className="px-3 py-1.5 md:px-3.5 md:py-2 text-xs md:text-sm rounded-full border border-white/20 dark:border-black/20 text-white dark:text-black cursor-default"
+                      >
+                        {t}
+                      </motion.span>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              {/* Tech Stack */}
-              <div>
-                <Reveal>
-                  <h3 className="text-[10px] md:text-xs uppercase tracking-[0.2em] font-bold mb-4 text-accent dark:text-black/70">Tech Stack</h3>
-                </Reveal>
-                <div className="flex flex-wrap gap-2">
-                  {profile.techStack.map((t, i) => (
-                    <motion.span
-                      key={t}
-                      initial={{ opacity: 0, scale: 0.5, y: 20 }}
-                      whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{
-                        delay: i * 0.06,
-                        type: "spring",
-                        stiffness: 200,
-                        damping: 15,
-                      }}
-                      whileHover={{ scale: 1.1, rotate: [-2, 2, 0] }}
-                      whileTap={{ scale: 0.95 }}
-                      className="px-3 py-1.5 md:px-3.5 md:py-2 text-xs md:text-sm rounded-full border border-white/20 dark:border-black/20 text-white dark:text-black cursor-default"
-                    >
-                      {t}
-                    </motion.span>
-                  ))}
-                </div>
+              {/* Right: Seamless 3D Tech Orbit */}
+              <div className="lg:col-span-5">
+                <Suspense fallback={<div className="w-full h-[340px] md:h-[400px]" />}>
+                  <TechOrbit3D items={profile.techStack} />
+                </Suspense>
               </div>
             </div>
           </div>
