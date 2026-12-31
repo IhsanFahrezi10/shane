@@ -8,29 +8,38 @@ import {
   FiBriefcase,
   FiCode,
   FiFolder,
+  FiActivity,
   FiMail,
 } from "react-icons/fi";
+import { FaSpotify } from "react-icons/fa";
 import { profile } from "../data/profile";
 import { useTheme } from "../hooks/useTheme";
+
+const NAV_LINKS = [
+  { name: "Home", shortName: "Home", href: "#hero", icon: FiHome, id: "hero" },
+  { name: "About", shortName: "About", href: "#about", icon: FiUser, id: "about" },
+  { name: "Experience", shortName: "Exp", href: "#experience", icon: FiBriefcase, id: "experience" },
+  { name: "Skills", shortName: "Skills", href: "#skills", icon: FiCode, id: "skills" },
+  { name: "Projects", shortName: "Projects", href: "#projects", icon: FiFolder, id: "projects" },
+  { name: "Running", shortName: "Run", href: "#running", icon: FiActivity, id: "running" },
+  { name: "Spotify", shortName: "Spotify", href: "#spotify", icon: FaSpotify, id: "spotify" },
+  { name: "Contact", shortName: "Contact", href: "#contact", icon: FiMail, id: "contact" },
+];
 
 export default function Navbar() {
   const { theme, toggle } = useTheme();
   const [activeSection, setActiveSection] = useState("hero");
 
-  const links = [
-    { name: "Home", href: "#hero", icon: FiHome, id: "hero" },
-    { name: "About", href: "#about", icon: FiUser, id: "about" },
-    { name: "Experience", href: "#experience", icon: FiBriefcase, id: "experience" },
-    { name: "Skills", href: "#skills", icon: FiCode, id: "skills" },
-    { name: "Projects", href: "#projects", icon: FiFolder, id: "projects" },
-    { name: "Contact", href: "#contact", icon: FiMail, id: "contact" },
-  ];
-
   // Observasi section yang sedang aktif di viewport
   useEffect(() => {
     const handleScroll = () => {
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+        setActiveSection("contact");
+        return;
+      }
+
       const scrollPos = window.scrollY + 200;
-      for (const link of links) {
+      for (const link of NAV_LINKS) {
         const el = document.querySelector(link.href);
         if (el) {
           const top = el.offsetTop;
@@ -43,6 +52,7 @@ export default function Navbar() {
       }
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -74,14 +84,14 @@ export default function Navbar() {
         transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
         className="hidden md:block fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-6xl"
       >
-        <div className="liquid-glass rounded-2xl flex items-center justify-between px-6 py-3.5 shadow-xl border border-white/40 dark:border-white/10 backdrop-blur-2xl">
+        <div className="liquid-glass rounded-2xl flex items-center justify-between px-4 lg:px-6 py-3.5 shadow-xl border border-white/40 dark:border-white/10 backdrop-blur-2xl">
           <span className="refraction-layer" aria-hidden />
 
           {/* Brand Logo */}
           <motion.a
             href="#hero"
             onClick={(e) => handleNavClick(e, "#hero", "hero")}
-            className="font-display text-xl tracking-tight relative z-10 flex items-center gap-0.5 group"
+            className="font-display text-lg lg:text-xl tracking-tight relative z-10 flex items-center gap-0.5 group shrink-0"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
           >
@@ -92,15 +102,15 @@ export default function Navbar() {
           </motion.a>
 
           {/* Desktop Menu Links */}
-          <div className="flex items-center gap-1 lg:gap-2 text-sm font-medium relative z-10">
-            {links.map((l) => {
+          <div className="flex items-center gap-0.5 lg:gap-1.5 text-xs lg:text-sm font-medium relative z-10">
+            {NAV_LINKS.map((l) => {
               const isActive = activeSection === l.id;
               return (
                 <a
                   key={l.id}
                   href={l.href}
                   onClick={(e) => handleNavClick(e, l.href, l.id)}
-                  className={`relative px-4 py-1.5 rounded-full transition-colors duration-300 ${
+                  className={`relative px-2.5 lg:px-3.5 py-1.5 rounded-full transition-colors duration-300 whitespace-nowrap ${
                     isActive
                       ? "text-black font-semibold dark:text-black"
                       : "text-neutral-700 dark:text-neutral-300 hover:text-black dark:hover:text-white"
@@ -123,7 +133,7 @@ export default function Navbar() {
           <motion.button
             onClick={toggle}
             aria-label="Toggle theme"
-            className="relative z-10 p-2.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-accent hover:text-black dark:hover:bg-accent dark:hover:text-black transition-colors"
+            className="relative z-10 p-2.5 rounded-full bg-black/5 dark:bg-white/10 hover:bg-accent hover:text-black dark:hover:bg-accent dark:hover:text-black transition-colors shrink-0"
             whileTap={{ scale: 0.85, rotate: 180 }}
             whileHover={{ scale: 1.1 }}
           >
@@ -171,12 +181,12 @@ export default function Navbar() {
         initial={{ y: 80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.75rem)] max-w-sm pointer-events-auto"
+        className="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md pointer-events-auto"
       >
-        <div className="liquid-glass rounded-full px-2 py-1.5 flex items-center justify-around shadow-[0_12px_40px_rgba(0,0,0,0.35)] border border-white/40 dark:border-white/15 backdrop-blur-2xl">
+        <div className="liquid-glass rounded-full px-1.5 py-1.5 flex items-center justify-between shadow-[0_12px_40px_rgba(0,0,0,0.35)] border border-white/40 dark:border-white/15 backdrop-blur-2xl">
           <span className="refraction-layer" aria-hidden />
 
-          {links.map((item) => {
+          {NAV_LINKS.map((item) => {
             const Icon = item.icon;
             const isActive = activeSection === item.id;
 
@@ -185,7 +195,7 @@ export default function Navbar() {
                 key={item.id}
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item.href, item.id)}
-                className="relative flex flex-col items-center justify-center p-2 rounded-full min-w-[3rem] transition-colors"
+                className="relative flex-1 min-w-0 flex flex-col items-center justify-center px-0.5 py-1.5 rounded-full transition-colors"
                 aria-label={item.name}
               >
                 {isActive && (
@@ -204,9 +214,13 @@ export default function Navbar() {
                       : "text-neutral-600 dark:text-neutral-400 hover:text-black dark:hover:text-white"
                   }`}
                 >
-                  <Icon size={18} strokeWidth={isActive ? 2.5 : 2} />
-                  <span className="text-[9px] font-medium tracking-tight mt-0.5 leading-none">
-                    {item.name}
+                  {item.id === "spotify" ? (
+                    <Icon size={16} />
+                  ) : (
+                    <Icon size={16} strokeWidth={isActive ? 2.5 : 2} />
+                  )}
+                  <span className="text-[8px] font-medium tracking-tight mt-0.5 leading-none whitespace-nowrap">
+                    {item.shortName}
                   </span>
                 </motion.div>
               </a>

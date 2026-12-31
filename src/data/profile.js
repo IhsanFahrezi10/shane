@@ -162,6 +162,103 @@ export const profile = {
       image: "/certificates/mongodb-patterns.png",
     },
   ],
+  running: {
+    eyebrow: "Catch Me",
+    headline: "On The Track",
+    strava: "#",
+    stats: [],
+    photos: [
+      { title: "Run 01", image: "/running/run-1.png" },
+      { title: "Run 02", image: "/running/run-2.png" },
+      { title: "Run 03", image: "/running/run-3.png" },
+      { title: "Run 04", image: "/running/run-4.png" },
+      { title: "Run 05", image: "/running/run-5.png" },
+      { title: "Run 06", image: "/running/run-6.png" },
+      { title: "Run 07", image: "/running/run-7.png" },
+    ],
+  },
+
+  spotify: {
+    eyebrow: "On Repeat",
+    headline: "Heavy Rotation",
+    profileUrl: "https://open.spotify.com/user/f3anhi8r0bny6pp0k1up9vxsg",
+    modes: [
+      {
+        key: "coding",
+        label: "Coding",
+        vibe: "Late Night Build",
+        tracks: [
+          {
+            title: "Let It Happen",
+            artist: "Tame Impala",
+            trackId: "2X485T9Z5Ly0xyaghN73ed",
+            url: "https://open.spotify.com/track/2X485T9Z5Ly0xyaghN73ed",
+          },
+          {
+            title: "Bad Habit",
+            artist: "Steve Lacy",
+            trackId: "4k6Uh1HXdhtusDW5y8Gbvy",
+            url: "https://open.spotify.com/track/4k6Uh1HXdhtusDW5y8Gbvy",
+          },
+          {
+            title: "Earrings",
+            artist: "Malcolm Todd",
+            trackId: "0eAuGrXyGFYwur9ARUe7LJ",
+            url: "https://open.spotify.com/track/0eAuGrXyGFYwur9ARUe7LJ",
+          },
+          {
+            title: "Hanya Untuk-Mu",
+            artist: "Ten2Five",
+            trackId: "6nvGrb4m89DNunTWOVHtaI",
+            url: "https://open.spotify.com/track/6nvGrb4m89DNunTWOVHtaI",
+          },
+          {
+            title: "Bad Blood",
+            artist: "Taylor Swift",
+            trackId: "0TvQLMecTE8utzoNmvXRbK",
+            url: "https://open.spotify.com/track/0TvQLMecTE8utzoNmvXRbK",
+          },
+        ],
+      },
+      {
+        key: "runnin",
+        label: "Runnin",
+        vibe: "Easy Run",
+        tracks: [
+          {
+            title: "LEGACY",
+            artist: "PIXY",
+            trackId: "2jwpT2tPlP8HYVpFXfZMqM",
+            url: "https://open.spotify.com/track/2jwpT2tPlP8HYVpFXfZMqM",
+          },
+          {
+            title: "WE ON GO",
+            artist: "BIA",
+            trackId: "01vCzM84c5JLSkG2iXC9VZ",
+            url: "https://open.spotify.com/track/01vCzM84c5JLSkG2iXC9VZ",
+          },
+          {
+            title: "Heads Will Roll",
+            artist: "Yeah Yeah Yeahs, A-Trak",
+            trackId: "5qGIfWDRdyO67LCTqA2sEn",
+            url: "https://open.spotify.com/track/5qGIfWDRdyO67LCTqA2sEn",
+          },
+          {
+            title: "Do I Wanna Know",
+            artist: "Arctic Monkeys",
+            trackId: "5FVd6KXrgO9B3JPmC8OPst",
+            url: "https://open.spotify.com/track/5FVd6KXrgO9B3JPmC8OPst",
+          },
+          {
+            title: "No Pole",
+            artist: "Don Toliver",
+            trackId: "0eaVIYo2zeOaGJeqZ5TwYz",
+            url: "https://open.spotify.com/track/0eaVIYo2zeOaGJeqZ5TwYz",
+          },
+        ],
+      },
+    ],
+  },
 
   socials: {
     github: "https://github.com/IhsanFahrezi10",
