@@ -260,6 +260,8 @@ export const profile = {
     ],
   },
 
+  cv: "",
+
   socials: {
     github: "https://github.com/IhsanFahrezi10",
     linkedin: "https://www.linkedin.com/in/ihsan-fahrezi-lubis-/",

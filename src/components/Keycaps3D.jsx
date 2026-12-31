@@ -30,8 +30,18 @@ function createKeycapTopTexture(label, accent = false) {
   return tex;
 }
 
-export default function Keycaps3D({ onKeyPress, className = "" }) {
+export default function Keycaps3D({ onKeyPress, onHoverChange, className = "" }) {
   const containerRef = useRef(null);
+  const onKeyPressRef = useRef(onKeyPress);
+  const onHoverRef = useRef(onHoverChange);
+
+  useEffect(() => {
+    onKeyPressRef.current = onKeyPress;
+  }, [onKeyPress]);
+
+  useEffect(() => {
+    onHoverRef.current = onHoverChange;
+  }, [onHoverChange]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -40,7 +50,7 @@ export default function Keycaps3D({ onKeyPress, className = "" }) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
       36,
-      container.clientWidth / container.clientHeight,
+      (container.clientWidth || 1) / (container.clientHeight || 1),
       0.1,
       50
     );
@@ -71,7 +81,6 @@ export default function Keycaps3D({ onKeyPress, className = "" }) {
     const rig = new THREE.Group();
     scene.add(rig);
 
-    // Base Plate (3-key layout)
     const plateGeo = new THREE.BoxGeometry(3.5, 0.24, 1.35);
     const plateMat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color("#09090b"),
@@ -148,6 +157,18 @@ export default function Keycaps3D({ onKeyPress, className = "" }) {
     const pointer = new THREE.Vector2();
     let tiltX = 0;
     let tiltY = 0;
+    let lastHoveredId = null;
+
+    const setHoveredKey = (nextId) => {
+      if (lastHoveredId === nextId) return;
+      lastHoveredId = nextId;
+      container.style.cursor = nextId ? "pointer" : "default";
+      keyObjects.forEach((k) => {
+        k.hovered = k.id === nextId;
+        k.targetY = k.hovered ? 0.14 : 0.08;
+      });
+      if (onHoverRef.current) onHoverRef.current(nextId);
+    };
 
     const updatePointer = (e) => {
       const rect = container.getBoundingClientRect();
@@ -161,13 +182,14 @@ export default function Keycaps3D({ onKeyPress, className = "" }) {
       updatePointer(e);
       raycaster.setFromCamera(pointer, camera);
       const hits = raycaster.intersectObjects(rig.children, true);
-      const hitId = hits.find((h) => h.object.userData.keyId)?.object.userData.keyId;
+      const hitId = hits.find((h) => h.object.userData.keyId)?.object.userData.keyId || null;
+      setHoveredKey(hitId);
+    };
 
-      container.style.cursor = hitId ? "pointer" : "default";
-      keyObjects.forEach((k) => {
-        k.hovered = k.id === hitId;
-        k.targetY = k.hovered ? 0.14 : 0.08;
-      });
+    const onPointerLeave = () => {
+      tiltX = 0;
+      tiltY = 0;
+      setHoveredKey(null);
     };
 
     const onPointerDown = (e) => {
@@ -183,11 +205,12 @@ export default function Keycaps3D({ onKeyPress, className = "" }) {
           targetKey.velocity = -0.04;
           targetKey.stemMat.emissiveIntensity = 1.6;
         }
-        if (onKeyPress) onKeyPress(hitId);
+        if (onKeyPressRef.current) onKeyPressRef.current(hitId);
       }
     };
 
     container.addEventListener("pointermove", onPointerMove);
+    container.addEventListener("pointerleave", onPointerLeave);
     container.addEventListener("pointerdown", onPointerDown);
 
     const resizeObserver = new ResizeObserver(() => {
@@ -234,6 +257,7 @@ export default function Keycaps3D({ onKeyPress, className = "" }) {
     return () => {
       cancelAnimationFrame(frameId);
       container.removeEventListener("pointermove", onPointerMove);
+      container.removeEventListener("pointerleave", onPointerLeave);
       container.removeEventListener("pointerdown", onPointerDown);
       resizeObserver.disconnect();
       io.disconnect();
@@ -245,11 +269,12 @@ export default function Keycaps3D({ onKeyPress, className = "" }) {
       pmrem.dispose();
       renderer.dispose();
     };
-  }, [onKeyPress]);
+  }, []);
 
   return (
     <div
       ref={containerRef}
+      aria-label="Interactive 3D shortcut keycaps"
       className={`relative w-full h-[210px] md:h-[240px] select-none ${className}`}
     />
   );

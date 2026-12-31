@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { profile } from "../data/profile";
 import Reveal from "./ui/Reveal";
 import AnimatedText from "./ui/AnimatedText";
+import LazyMount3D from "./ui/LazyMount3D";
 
 const TechOrbit3D = lazy(() => import("./TechOrbit3D"));
 
@@ -19,16 +20,16 @@ export default function Skills() {
               <Reveal>
                 <span className="w-3 h-3 rounded-full bg-accent dark:bg-black inline-block" />
               </Reveal>
-              <AnimatedText text="Skill & Tech Stack" />
+              <AnimatedText text="Skills & Tech Stack" />
             </h2>
 
             <div className="grid lg:grid-cols-12 gap-8 md:gap-10 items-center">
-              {/* Left: Keahlian & Tech Stack Pills */}
+              {/* Left: Core Skills & Tech Stack Pills */}
               <div className="lg:col-span-7 space-y-8">
                 <div>
                   <Reveal>
                     <h3 className="text-[10px] md:text-xs uppercase tracking-[0.2em] font-bold mb-4 text-accent dark:text-black/70">
-                      Keahlian
+                      Core Skills
                     </h3>
                   </Reveal>
                   <ul className="space-y-2">
@@ -77,11 +78,16 @@ export default function Skills() {
                 </div>
               </div>
 
-              {/* Right: Seamless 3D Tech Orbit */}
+              {/* Right: Seamless 3D Tech Orbit (lazy-mounted & theme-adaptive) */}
               <div className="lg:col-span-5">
-                <Suspense fallback={<div className="w-full h-[340px] md:h-[400px]" />}>
-                  <TechOrbit3D items={profile.techStack} />
-                </Suspense>
+                <LazyMount3D
+                  className="w-full"
+                  fallback={<div className="w-full h-[340px] md:h-[400px]" />}
+                >
+                  <Suspense fallback={<div className="w-full h-[340px] md:h-[400px]" />}>
+                    <TechOrbit3D items={profile.techStack} />
+                  </Suspense>
+                </LazyMount3D>
               </div>
             </div>
           </div>

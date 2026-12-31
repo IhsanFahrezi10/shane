@@ -1,15 +1,23 @@
-import { lazy, Suspense } from "react";
-import { motion } from "framer-motion";
+import { useState, useCallback, lazy, Suspense } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { FiGithub, FiLinkedin, FiInstagram, FiMail } from "react-icons/fi";
 import { profile } from "../data/profile";
 import Reveal from "./ui/Reveal";
 import AnimatedText from "./ui/AnimatedText";
 import Magnetic from "./ui/Magnetic";
+import LazyMount3D from "./ui/LazyMount3D";
 
 const Keycaps3D = lazy(() => import("./Keycaps3D"));
 
+const KEY_LABELS = {
+  code: "</>  Projects",
+  it: "IT  Experience",
+  hire: "GO!  Send Email",
+};
+
 export default function Contact() {
   const { socials } = profile;
+  const [hoveredKey, setHoveredKey] = useState(null);
 
   const items = [
     { icon: FiGithub, label: "GitHub", href: socials.github },
@@ -18,15 +26,18 @@ export default function Contact() {
     { icon: FiMail, label: "Email", href: socials.email },
   ];
 
-  const handleKeyPress = (keyId) => {
-    if (keyId === "code") {
-      document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-    } else if (keyId === "it") {
-      document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" });
-    } else if (keyId === "hire") {
-      window.location.href = socials.email;
-    }
-  };
+  const handleKeyPress = useCallback(
+    (keyId) => {
+      if (keyId === "code") {
+        document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+      } else if (keyId === "it") {
+        document.getElementById("experience")?.scrollIntoView({ behavior: "smooth" });
+      } else if (keyId === "hire") {
+        window.location.href = socials.email;
+      }
+    },
+    [socials.email]
+  );
 
   return (
     <section id="contact" className="py-16 md:py-20 px-4 md:px-6">
@@ -43,11 +54,36 @@ export default function Contact() {
           </p>
         </Reveal>
 
-        {/* Interactive 3D Mechanical Keycaps */}
+        {/* Interactive 3D Mechanical Keycaps (lazy-mounted + hover-only cue) */}
         <div className="max-w-md mx-auto mb-6">
-          <Suspense fallback={<div className="w-full h-[210px] md:h-[240px]" />}>
-            <Keycaps3D onKeyPress={handleKeyPress} />
-          </Suspense>
+          <LazyMount3D
+            className="w-full"
+            fallback={<div className="w-full h-[210px] md:h-[240px]" />}
+          >
+            <Suspense fallback={<div className="w-full h-[210px] md:h-[240px]" />}>
+              <Keycaps3D
+                onKeyPress={handleKeyPress}
+                onHoverChange={setHoveredKey}
+              />
+            </Suspense>
+          </LazyMount3D>
+
+          <div className="h-7 flex items-center justify-center">
+            <AnimatePresence mode="wait">
+              {hoveredKey && KEY_LABELS[hoveredKey] && (
+                <motion.span
+                  key={hoveredKey}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.14 }}
+                  className="inline-block text-[11px] font-mono px-3 py-1 rounded-full glass text-neutral-700 dark:text-neutral-200"
+                >
+                  {KEY_LABELS[hoveredKey]}
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
 
         <div className="flex flex-wrap justify-center gap-4">

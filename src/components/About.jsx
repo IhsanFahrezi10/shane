@@ -1,8 +1,11 @@
 import { lazy, Suspense } from "react";
-import { FiCode, FiDatabase, FiServer } from "react-icons/fi";
+import { motion } from "framer-motion";
+import { FiCode, FiDatabase, FiServer, FiDownload } from "react-icons/fi";
 import { profile } from "../data/profile";
 import Reveal from "./ui/Reveal";
 import AnimatedText from "./ui/AnimatedText";
+import Magnetic from "./ui/Magnetic";
+import LazyMount3D from "./ui/LazyMount3D";
 
 const Lanyard3D = lazy(() => import("./Lanyard3D"));
 
@@ -12,6 +15,8 @@ export default function About() {
     { icon: FiDatabase, label: "Database", desc: "PostgreSQL, MySQL & Schema Design" },
     { icon: FiServer, label: "IT Operations", desc: "Governance, Network & Asset Support" },
   ];
+
+  const hasCv = Boolean(profile.cv && profile.cv !== "#");
 
   return (
     <section id="about" className="py-16 md:py-20 px-4 md:px-6">
@@ -44,10 +49,28 @@ export default function About() {
               </Reveal>
 
               <Reveal delay={0.18}>
-                <p className="text-sm md:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed mb-8">
+                <p className="text-sm md:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed mb-6">
                   Experienced in building internal enterprise portals, digital ordering platforms, and handling hands-on IT infrastructure and operational support.
                 </p>
               </Reveal>
+
+              {hasCv && (
+                <Reveal delay={0.2}>
+                  <div className="mb-7">
+                    <Magnetic strength={0.25}>
+                      <motion.a
+                        href={profile.cv}
+                        download
+                        whileHover={{ scale: 1.03 }}
+                        whileTap={{ scale: 0.96 }}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent text-black text-sm font-semibold shadow-[0_10px_24px_-10px_rgba(250,204,21,0.65)] transition"
+                      >
+                        <FiDownload size={16} /> Download CV
+                      </motion.a>
+                    </Magnetic>
+                  </div>
+                </Reveal>
+              )}
 
               <div className="grid sm:grid-cols-3 gap-3">
                 {highlights.map(({ icon: Icon, label, desc }, i) => (
@@ -64,16 +87,21 @@ export default function About() {
               </div>
             </div>
 
-            {/* Right 3D Lanyard ID Card */}
+            {/* Right 3D Lanyard ID Card (lazy-mounted) */}
             <div className="lg:col-span-5 flex items-center justify-center">
-              <Suspense fallback={<div className="w-full h-[380px] md:h-[440px]" />}>
-                <Lanyard3D
-                  name={profile.name}
-                  role="IT & Full-Stack Developer"
-                  brand={profile.brand}
-                  photoUrl="/profile.png"
-                />
-              </Suspense>
+              <LazyMount3D
+                className="w-full"
+                fallback={<div className="w-full h-[380px] md:h-[440px]" />}
+              >
+                <Suspense fallback={<div className="w-full h-[380px] md:h-[440px]" />}>
+                  <Lanyard3D
+                    name={profile.name}
+                    role="IT & Full-Stack Developer"
+                    brand={profile.brand}
+                    photoUrl="/profile.png"
+                  />
+                </Suspense>
+              </LazyMount3D>
             </div>
           </div>
         </div>

@@ -13,6 +13,7 @@ import { profile } from "../data/profile";
 import Reveal from "./ui/Reveal";
 import AnimatedText from "./ui/AnimatedText";
 import Magnetic from "./ui/Magnetic";
+import LazyMount3D from "./ui/LazyMount3D";
 import AudioFrequency from "./AudioFrequency";
 
 const SpotifyVinyl3D = lazy(() => import("./SpotifyVinyl3D"));
@@ -53,6 +54,14 @@ function MiniFrequencyBars({ active = false }) {
   );
 }
 
+function getInitialPlayerView() {
+  try {
+    return localStorage.getItem("spotifyPlayerView") === "card" ? "card" : "embed";
+  } catch {
+    return "embed";
+  }
+}
+
 export default function Spotify() {
   const spotify = profile.spotify || {};
   const modes = spotify.modes || [];
@@ -60,6 +69,7 @@ export default function Spotify() {
   const [activeModeKey, setActiveModeKey] = useState(modes[0]?.key || "coding");
   const [trackIndexByMode, setTrackIndexByMode] = useState({});
   const [isPlaying, setIsPlaying] = useState(true);
+  const [playerView, setPlayerView] = useState(getInitialPlayerView);
 
   if (modes.length === 0) return null;
 
@@ -81,6 +91,18 @@ export default function Spotify() {
   const handleModeSwitch = (key) => {
     setActiveModeKey(key);
     setIsPlaying(true);
+  };
+
+  const togglePlayerView = () => {
+    setPlayerView((prev) => {
+      const next = prev === "embed" ? "card" : "embed";
+      try {
+        localStorage.setItem("spotifyPlayerView", next);
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
   };
 
   return (
@@ -142,11 +164,14 @@ export default function Spotify() {
             </div>
           </div>
 
-          {/* Row 1: Now-Playing Stage (Compact 3D Vinyl + Wide Live Frequency) */}
+          {/* Row 1: Now-Playing Stage */}
           {activeTrack && (
             <div className="relative z-10 grid md:grid-cols-12 gap-6 lg:gap-10 items-center pb-8 border-b border-black/10 dark:border-white/10">
               <div className="md:col-span-4 flex justify-center">
-                <div className="w-full max-w-[290px] md:max-w-none h-[220px] sm:h-[240px]">
+                <LazyMount3D
+                  className="w-full max-w-[290px] md:max-w-none h-[220px] sm:h-[240px]"
+                  fallback={<div className="w-full h-full" />}
+                >
                   <Suspense fallback={<div className="w-full h-full" />}>
                     <SpotifyVinyl3D
                       track={activeTrack}
@@ -157,7 +182,7 @@ export default function Spotify() {
                       onTogglePlay={() => setIsPlaying((prev) => !prev)}
                     />
                   </Suspense>
-                </div>
+                </LazyMount3D>
               </div>
 
               <div className="md:col-span-8 flex flex-col gap-5 min-w-0">
@@ -189,14 +214,12 @@ export default function Spotify() {
                   <MiniFrequencyBars active={isPlaying} />
                 </div>
 
-                {/* Moving Frequency Visualizer */}
                 <AudioFrequency
                   trackKey={`${activeTrack.title}-${activeTrack.artist}`}
                   modeKey={activeMode.key}
                   isPlaying={isPlaying}
                 />
 
-                {/* Transport Controls */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="inline-flex items-center gap-2.5">
                     <motion.button
@@ -258,7 +281,7 @@ export default function Spotify() {
             </div>
           )}
 
-          {/* Row 2: Tracklist (Left) + Official Spotify Card Embed (Right) */}
+          {/* Row 2: Tracklist (Left) + Spotify Embed / Card Fallback (Right) */}
           <div className="relative z-10 grid lg:grid-cols-12 gap-6 lg:gap-10 items-center pt-8">
             <div className="lg:col-span-7">
               <AnimatePresence mode="wait">
@@ -325,8 +348,19 @@ export default function Spotify() {
               </AnimatePresence>
             </div>
 
-            <div className="lg:col-span-5">
-              {activeTrack?.trackId ? (
+            <div className="lg:col-span-5 flex flex-col gap-2">
+              {!activeTrack?.trackId ? (
+                <div className="glass rounded-2xl min-h-[152px] px-5 py-5 flex items-center gap-3 text-xs text-neutral-600 dark:text-neutral-400">
+                  <FiAlertCircle className="text-accent shrink-0" size={18} />
+                  <span>
+                    No Spotify track link configured for{" "}
+                    <strong className="text-black dark:text-white">
+                      {activeTrack?.title}
+                    </strong>{" "}
+                    in <code className="font-mono">src/data/profile.js</code>.
+                  </span>
+                </div>
+              ) : playerView === "embed" ? (
                 <div className="rounded-2xl overflow-hidden bg-[#121212] border border-black/10 dark:border-white/10 shadow-md">
                   <iframe
                     key={activeTrack.trackId}
@@ -341,16 +375,50 @@ export default function Spotify() {
                   />
                 </div>
               ) : (
-                <div className="glass rounded-2xl px-4 py-5 flex items-center gap-3 text-xs text-neutral-600 dark:text-neutral-400">
-                  <FiAlertCircle className="text-accent shrink-0" size={16} />
-                  <span>
-                    Track link untuk{" "}
-                    <strong className="text-black dark:text-white">
-                      {activeTrack?.title}
-                    </strong>{" "}
-                    belum diisi di <code className="font-mono">src/data/profile.js</code>.
-                  </span>
+                <div className="glass rounded-2xl min-h-[152px] p-5 flex flex-col justify-between">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block mb-1">
+                        {activeMode.label} &middot; {activeMode.vibe}
+                      </span>
+                      <div className="font-display text-lg md:text-xl truncate leading-tight">
+                        {activeTrack.title}
+                      </div>
+                      <div className="text-xs md:text-sm text-neutral-600 dark:text-neutral-400 truncate mt-0.5">
+                        {activeTrack.artist}
+                      </div>
+                    </div>
+                    <FaSpotify size={22} className="text-accent shrink-0" />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 pt-4">
+                    <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+                      Track {String(activeIndex + 1).padStart(2, "0")}/{String(tracks.length).padStart(2, "0")}
+                    </span>
+                    {activeTrack.url && (
+                      <a
+                        href={activeTrack.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-accent text-black text-xs font-semibold hover:opacity-90 transition"
+                      >
+                        Listen on Spotify <FiExternalLink size={12} />
+                      </a>
+                    )}
+                  </div>
                 </div>
+              )}
+
+              {activeTrack?.trackId && (
+                <button
+                  type="button"
+                  onClick={togglePlayerView}
+                  className="self-end text-[11px] text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-accent transition-colors"
+                >
+                  {playerView === "embed"
+                    ? "Preview blocked? Switch to card view"
+                    : "Show Spotify embed"}
+                </button>
               )}
             </div>
           </div>
