@@ -129,17 +129,14 @@ export default function Running() {
       <div className="max-w-6xl mx-auto relative z-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8 md:mb-10">
           <div>
-            <h2 className="font-display text-4xl md:text-5xl flex items-center gap-3">
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl leading-tight flex items-center gap-3">
               <Reveal>
-                <span className="w-3 h-3 rounded-full bg-accent inline-block" />
+                <span className="w-3 h-3 rounded-full bg-accent inline-block shrink-0" />
               </Reveal>
-              <AnimatedText text="Running" />
+              <AnimatedText
+                text={`${running.eyebrow || "Catch Me"} ${running.headline || "On The Track"}`.trim()}
+              />
             </h2>
-            <Reveal delay={0.1}>
-              <p className="text-sm md:text-base text-neutral-600 dark:text-neutral-400 mt-2">
-                {running.eyebrow || "Catch Me"} {running.headline || "On The Track"}
-              </p>
-            </Reveal>
           </div>
 
           {(stats.length > 0 || hasStrava) && (
