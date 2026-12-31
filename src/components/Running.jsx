@@ -5,7 +5,6 @@ import { profile } from "../data/profile";
 import Reveal from "./ui/Reveal";
 import AnimatedText from "./ui/AnimatedText";
 import Magnetic from "./ui/Magnetic";
-import CertificateModal from "./CertificateModal";
 
 export default function Running() {
   const running = profile.running || {};
@@ -14,13 +13,30 @@ export default function Running() {
 
   const stageRef = useRef(null);
   const hoveredRef = useRef(null);
+  const isTouchRef = useRef(false);
+  const isPointerDownRef = useRef(false);
+  const pressedOnRef = useRef(null);
+  const activeBeforeDownRef = useRef(null);
+  const didDragSelectRef = useRef(false);
+  const pressStartTimeRef = useRef(0);
+  const pressStartPosRef = useRef({ x: 0, y: 0 });
+  const deckMetricsRef = useRef({
+    stepX: 110,
+    cardW: 198,
+    center: 0,
+    maxAbs: 0,
+    topOffset: 40,
+    hoverLift: 20,
+    stageH: 400,
+    photosLen: 0,
+  });
+
   const inView = useInView(stageRef, { once: true, amount: 0.15 });
 
   const [stageWidth, setStageWidth] = useState(1200);
   const [hovered, setHovered] = useState(null);
   const [settled, setSettled] = useState(false);
   const [failed, setFailed] = useState({});
-  const [modal, setModal] = useState({ open: false, image: "", title: "" });
 
   useEffect(() => {
     const el = stageRef.current;
@@ -75,33 +91,41 @@ export default function Running() {
   const cornerDrop = maxScale * (cardW / 2) * Math.sin(maxRotRad);
   const stageH = Math.ceil(topOffset + cardH + maxY + cornerDrop + 8);
 
+  deckMetricsRef.current = {
+    stepX,
+    cardW,
+    center,
+    maxAbs,
+    topOffset,
+    hoverLift,
+    stageH,
+    photosLen: photos.length,
+  };
+
   const hasStrava = Boolean(running.strava && running.strava !== "#");
 
-  // Deteksi hover dari koordinat X dasar (kartu tidak memicu loop enter/leave)
-  const handlePointerMove = (e) => {
-    if (e.pointerType === "touch" || photos.length === 0) return;
+  // Cari indeks kartu berdasarkan koordinat X dasar (anti loop enter/leave)
+  const findCardIndexAt = (clientX, clientY) => {
     const el = stageRef.current;
-    if (!el) return;
-
-    if (!settled) setSettled(true);
+    const m = deckMetricsRef.current;
+    if (!el || m.photosLen === 0) return null;
 
     const rect = el.getBoundingClientRect();
-    const relX = e.clientX - rect.left - rect.width / 2;
-    const relY = e.clientY - rect.top;
+    const relX = clientX - rect.left - rect.width / 2;
+    const relY = clientY - rect.top;
 
-    const deckHalfW = maxAbs * stepX + cardW * 0.62;
-    const minY = Math.max(0, topOffset - hoverLift - 14);
-    const maxAllowedY = stageH - 6;
+    const deckHalfW = m.maxAbs * m.stepX + m.cardW * 0.62;
+    const minY = Math.max(0, m.topOffset - m.hoverLift - 14);
+    const maxAllowedY = m.stageH - 6;
 
     if (Math.abs(relX) > deckHalfW || relY < minY || relY > maxAllowedY) {
-      updateHovered(null);
-      return;
+      return null;
     }
 
     let bestIdx = 0;
     let bestDist = Infinity;
-    for (let i = 0; i < photos.length; i++) {
-      const dist = Math.abs(relX - (i - center) * stepX);
+    for (let i = 0; i < m.photosLen; i++) {
+      const dist = Math.abs(relX - (i - m.center) * m.stepX);
       if (dist < bestDist) {
         bestDist = dist;
         bestIdx = i;
@@ -110,17 +134,129 @@ export default function Running() {
 
     // Hysteresis 10px di batas antar kartu supaya tidak goyang
     const current = hoveredRef.current;
-    if (current !== null && current !== bestIdx && current >= 0 && current < photos.length) {
-      const currentDist = Math.abs(relX - (current - center) * stepX);
-      if (currentDist - bestDist < 10) return;
+    if (current !== null && current !== bestIdx && current >= 0 && current < m.photosLen) {
+      const currentDist = Math.abs(relX - (current - m.center) * m.stepX);
+      if (currentDist - bestDist < 10) return current;
     }
 
-    updateHovered(bestIdx);
+    return bestIdx;
   };
 
-  const openPreview = (photo) => {
-    if (failed[photo.image]) return;
-    setModal({ open: true, image: photo.image, title: photo.title });
+  // Release jari & klik/tap di luar deck
+  useEffect(() => {
+    const onPointerUp = (e) => {
+      if (!isPointerDownRef.current) return;
+      const heldMs = Date.now() - pressStartTimeRef.current;
+      const pressedIdx = pressedOnRef.current;
+      const prevIdx = activeBeforeDownRef.current;
+      const dragged = didDragSelectRef.current;
+
+      isPointerDownRef.current = false;
+      pressedOnRef.current = null;
+      didDragSelectRef.current = false;
+
+      if (e.pointerType === "touch") {
+        // Kalau tahan jari >= 320ms atau geser antar foto: turun lagi pas dilepas.
+        // Kalau tap cepat pada foto yang sama: toggle turun.
+        if (dragged || heldMs >= 320) {
+          updateHovered(null);
+        } else if (pressedIdx !== null && pressedIdx === prevIdx) {
+          updateHovered(null);
+        }
+      }
+    };
+
+    const onPointerCancel = () => {
+      if (!isPointerDownRef.current) return;
+      isPointerDownRef.current = false;
+      pressedOnRef.current = null;
+      didDragSelectRef.current = false;
+      updateHovered(null);
+    };
+
+    const onOutsidePointerDown = (e) => {
+      if (hoveredRef.current === null) return;
+      if (stageRef.current && !stageRef.current.contains(e.target)) {
+        updateHovered(null);
+      }
+    };
+
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
+    document.addEventListener("pointerdown", onOutsidePointerDown);
+    return () => {
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
+      document.removeEventListener("pointerdown", onOutsidePointerDown);
+    };
+  }, []);
+
+  const handlePointerDown = (e) => {
+    if (e.pointerType !== "touch") {
+      isTouchRef.current = false;
+      return;
+    }
+
+    isTouchRef.current = true;
+    if (!settled) setSettled(true);
+
+    let idx = findCardIndexAt(e.clientX, e.clientY);
+    if (idx === null) {
+      const btn = e.target.closest?.("[data-card-index]");
+      if (btn) idx = Number(btn.getAttribute("data-card-index"));
+    }
+
+    if (idx === null || Number.isNaN(idx)) {
+      updateHovered(null);
+      return;
+    }
+
+    activeBeforeDownRef.current = hoveredRef.current;
+    pressedOnRef.current = idx;
+    isPointerDownRef.current = true;
+    didDragSelectRef.current = false;
+    pressStartTimeRef.current = Date.now();
+    pressStartPosRef.current = { x: e.clientX, y: e.clientY };
+
+    updateHovered(idx);
+  };
+
+  const handlePointerMove = (e) => {
+    if (e.pointerType === "touch") {
+      if (!isPointerDownRef.current) return;
+
+      const dx = e.clientX - pressStartPosRef.current.x;
+      const dy = e.clientY - pressStartPosRef.current.y;
+
+      // Kalau user scroll vertikal, lepaskan tracking biar scroll halaman mulus
+      if (!didDragSelectRef.current && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+        isPointerDownRef.current = false;
+        pressedOnRef.current = null;
+        updateHovered(null);
+        return;
+      }
+
+      if (Math.abs(dx) > 8 && Math.abs(dx) >= Math.abs(dy)) {
+        didDragSelectRef.current = true;
+      }
+
+      const idx = findCardIndexAt(e.clientX, e.clientY);
+      if (idx !== null) updateHovered(idx);
+      return;
+    }
+
+    if (photos.length === 0) return;
+    isTouchRef.current = false;
+    if (!settled) setSettled(true);
+    updateHovered(findCardIndexAt(e.clientX, e.clientY));
+  };
+
+  // Klik di semua perangkat murni cuma memicu state hover, tanpa popup
+  const handleCardClick = (e, idx) => {
+    e.preventDefault();
+    if (!settled) setSettled(true);
+    if (isTouchRef.current) return;
+    updateHovered(idx);
   };
 
   return (
@@ -175,14 +311,19 @@ export default function Running() {
         </div>
       </div>
 
-      {/* Stage kipas diperlebar ke max-w-7xl agar foto 9:16 bisa tampil lebih besar */}
+      {/* Stage kipas max-w-7xl: klik / tap / hold cuma efek hover, tanpa modal popup */}
       <div className="max-w-7xl mx-auto relative z-10">
         <div
           ref={stageRef}
-          className="relative w-full flex justify-center"
-          style={{ height: `${stageH}px` }}
+          className="relative w-full flex justify-center touch-pan-y"
+          style={{ height: `${stageH}px`, WebkitTouchCallout: "none" }}
+          onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
-          onPointerLeave={() => updateHovered(null)}
+          onPointerLeave={(e) => {
+            if (e.pointerType === "touch") return;
+            updateHovered(null);
+          }}
+          onContextMenu={(e) => e.preventDefault()}
         >
           {photos.map((photo, i) => {
             const offset = i - center;
@@ -224,13 +365,18 @@ export default function Running() {
               <motion.button
                 key={photo.image}
                 type="button"
+                data-card-index={i}
                 aria-label={photo.title}
-                onFocus={() => {
+                onFocus={(e) => {
+                  if (!e.currentTarget.matches?.(":focus-visible")) return;
                   if (!settled) setSettled(true);
                   updateHovered(i);
                 }}
-                onBlur={() => updateHovered(null)}
-                onClick={() => openPreview(photo)}
+                onBlur={() => {
+                  if (isTouchRef.current || isCompact) return;
+                  updateHovered(null);
+                }}
+                onClick={(e) => handleCardClick(e, i)}
                 initial={false}
                 animate={
                   inView
@@ -256,6 +402,8 @@ export default function Running() {
                   top: `${topOffset}px`,
                   zIndex,
                   transformOrigin: "center center",
+                  WebkitTouchCallout: "none",
+                  WebkitTapHighlightColor: "transparent",
                 }}
                 className={`absolute rounded-2xl md:rounded-[26px] overflow-hidden border will-change-transform transition-[border-color,box-shadow] duration-300 ${
                   isActive
@@ -310,13 +458,6 @@ export default function Running() {
           })}
         </div>
       </div>
-
-      <CertificateModal
-        open={modal.open}
-        image={modal.image}
-        title={modal.title}
-        onClose={() => setModal((prev) => ({ ...prev, open: false }))}
-      />
     </section>
   );
 }
